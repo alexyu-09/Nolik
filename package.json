@@ -1,0 +1,10 @@
+{
+  "name": "nol-8-openapi-contract",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "openapi:lint": "node scripts/validate-openapi.mjs",
+    "test:unit": "node --test tests/*.test.mjs"
+  }
+}
