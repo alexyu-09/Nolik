@@ -1,0 +1,66 @@
+services:
+  api:
+    image: node:22-alpine
+    working_dir: /workspace
+    command: node apps/api/src/docker-server.js
+    volumes:
+      - ./:/workspace:ro
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-family}:${POSTGRES_PASSWORD:-family}@db:5432/${POSTGRES_DB:-family_finance}
+      REDIS_URL: redis://redis:6379
+    ports:
+      - 3000:3000
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    image: node:22-alpine
+    working_dir: /workspace
+    command: node apps/web/src/docker-server.js
+    volumes:
+      - ./:/workspace:ro
+    environment:
+      PORT: 3001
+      API_BASE_URL: http://api:3000
+    ports:
+      - 3001:3001
+    depends_on:
+      api:
+        condition: service_started
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-family_finance}
+      POSTGRES_USER: ${POSTGRES_USER:-family}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-family}
+    ports:
+      - 5432:5432
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-family} -d ${POSTGRES_DB:-family_finance}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --save 60 1 --loglevel warning
+    ports:
+      - 6379:6379
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
+  redis_data:
