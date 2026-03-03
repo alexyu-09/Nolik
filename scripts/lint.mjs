@@ -7,7 +7,9 @@ const requiredPaths = [
   'apps/api/src/index.js',
   'apps/api/test/api.test.js',
   'packages/contracts/src/index.js',
-  '.github/workflows/quality-gates.yml'
+  '.github/workflows/quality-gates.yml',
+  'docker-compose.yml',
+  '.env.example'
 ];
 
 const textExtensions = new Set(['.js', '.mjs', '.json', '.md', '.yml', '.yaml']);
